@@ -1,0 +1,142 @@
+import { useState, type FormEvent } from "react";
+import { Dumbbell, MapPin, MessageCircle, Phone } from "lucide-react";
+import { fee, joinMessage, trialMessage, whatsappUrl } from "./logic.js";
+import { DEVELOPER, PLACE } from "./site";
+
+const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(PLACE.mapQuery)}`;
+const hello = whatsappUrl(PLACE.phone, `Hello ${PLACE.name}, I have a question.`);
+const send = (text: string) => window.open(whatsappUrl(PLACE.phone, text), "_blank", "noopener");
+const rupees = (n: number) => `Rs ${n.toLocaleString("en-IN")}`;
+const words = ["Lift", "Run", "Stretch", "Sweat", "Repeat"];
+
+export default function App() {
+  const [plan, setPlan] = useState("m3");
+  const [trainer, setTrainer] = useState(false);
+  const chosen = fee(PLACE.plans, plan, PLACE.trainerPerMonth, trainer);
+
+  const trial = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    send(trialMessage(PLACE.name, Object.fromEntries(new FormData(e.currentTarget)) as { name: string; goal: string; batch: string }));
+  };
+
+  return (
+    <>
+      <p className="bg-volt px-4 py-2 text-center text-sm font-bold text-page">Sample website. Name, address, timings and fees are placeholders.</p>
+
+      <header className="wrap flex items-center justify-between gap-3 py-4">
+        <a href="#top" className="flex items-center gap-2 font-display text-3xl font-bold uppercase"><Dumbbell className="text-volt" aria-hidden />{PLACE.name}</a>
+        <nav className="hidden gap-6 font-bold md:flex">
+          <a href="#plans">Fees</a><a href="#batches">Timings</a><a href="#visit">Visit</a>
+        </nav>
+        <a className="btn btn-volt" href="#trial">Free trial</a>
+      </header>
+
+      <section id="top" className="wrap py-14 md:py-24">
+        <div className="slide">
+          <p className="font-bold uppercase tracking-widest text-volt">{PLACE.tagline}</p>
+          <h1 className="mt-4 font-display text-6xl font-bold uppercase leading-[0.95] md:text-[9rem]">
+            Stronger<br />than <span className="text-volt">yesterday</span>
+          </h1>
+          <p className="mt-5 max-w-xl text-lg text-muted">Check the fees, pick your batch and book a free trial on WhatsApp.</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a className="btn btn-volt" href="#trial">Book free trial</a>
+            <a className="btn" href="#plans">See fees</a>
+          </div>
+        </div>
+      </section>
+
+      <div aria-hidden className="overflow-hidden border-y border-line py-3">
+        <div className="run flex w-max gap-10 font-display text-3xl font-bold uppercase text-muted">
+          {[...words, ...words, ...words, ...words].map((w, i) => <span key={i} className="flex gap-10">{w}<span className="text-volt">/</span></span>)}
+        </div>
+      </div>
+
+      <main>
+        <section className="wrap py-16">
+          <h2 className="title">Programs</h2>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {PLACE.programs.map((p, i) => (
+              <article key={p.name} className="rounded-xl border border-line bg-card p-6 transition hover:-translate-y-2 hover:border-volt">
+                <p className="font-display text-5xl font-bold text-volt">0{i + 1}</p>
+                <h3 className="mt-4 font-display text-2xl font-bold uppercase">{p.name}</h3>
+                <p className="mt-2 text-muted">{p.text}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section id="plans" className="wrap grid items-start gap-8 py-16 lg:grid-cols-[3fr_2fr]">
+          <fieldset>
+            <legend className="title">Fees</legend>
+            <div className="mt-8 grid grid-cols-2 gap-3">
+              {PLACE.plans.map((p) => (
+                <label key={p.id} className="cursor-pointer rounded-xl border-2 border-line bg-card p-4 has-checked:border-volt has-focus-visible:outline-3 has-focus-visible:outline-volt sm:p-5">
+                  <input type="radio" name="plan" className="sr-only" checked={plan === p.id} onChange={() => setPlan(p.id)} />
+                  <span className="block font-bold uppercase text-muted">{p.name}</span>
+                  <span className="block font-display text-3xl font-bold sm:text-4xl">{rupees(p.price)}</span>
+                  <span className="block text-sm text-volt">{rupees(Math.round(p.price / p.months))} a month</span>
+                </label>
+              ))}
+            </div>
+            <label className="mt-4 flex min-h-11 cursor-pointer items-center gap-3 font-bold">
+              <input type="checkbox" className="size-5 accent-volt" checked={trainer} onChange={(e) => setTrainer(e.target.checked)} />
+              Add a personal trainer ({rupees(PLACE.trainerPerMonth)} a month)
+            </label>
+          </fieldset>
+          <div className="grid gap-3 rounded-xl border-2 border-volt bg-card p-6" aria-live="polite">
+            <p className="font-bold uppercase text-muted">You pay for {chosen.plan.name}</p>
+            <p className="font-display text-6xl font-bold text-volt">{rupees(chosen.total)}</p>
+            <p className="text-muted">{rupees(chosen.perMonth)} a month{chosen.saving > 0 && `. You save ${rupees(chosen.saving)} on the fee.`}</p>
+            <button type="button" className="btn btn-volt" onClick={() => send(joinMessage(PLACE.name, chosen, trainer))}><MessageCircle size={18} aria-hidden />Join on WhatsApp</button>
+            <p className="text-sm text-muted">No online payment. Pay at the gym.</p>
+          </div>
+        </section>
+
+        <section id="batches" className="wrap py-16">
+          <h2 className="title">Batch timings</h2>
+          <ul className="mt-8">
+            {PLACE.batches.map((b) => (
+              <li key={b.name} className="flex flex-wrap justify-between gap-2 border-b border-line py-4 text-xl">
+                <span className="font-display font-bold uppercase">{b.name}</span><span className="text-muted">{b.time}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section id="trial" className="bg-card py-16">
+          <form className="wrap grid gap-4 md:grid-cols-4 md:items-end" onSubmit={trial}>
+            <h2 className="title md:col-span-4">First visit is free</h2>
+            <label className="label">Name<input className="field" name="name" required maxLength={60} pattern=".*\S.*" autoComplete="name" /></label>
+            <label className="label">Goal
+              <select className="field" name="goal">{PLACE.programs.map((p) => <option key={p.name}>{p.name}</option>)}</select>
+            </label>
+            <label className="label">Batch
+              <select className="field" name="batch">{PLACE.batches.map((b) => <option key={b.name}>{b.name}</option>)}</select>
+            </label>
+            <button className="btn btn-volt" type="submit">Request trial</button>
+          </form>
+        </section>
+
+        <section id="visit" className="wrap py-16">
+          <h2 className="title">Visit us</h2>
+          <p className="mt-4 text-lg">{PLACE.hoursText}</p>
+          <p className="text-muted">{PLACE.address}</p>
+          <a className="btn mt-4" href={directions} target="_blank" rel="noreferrer"><MapPin size={18} aria-hidden />Open in Google Maps</a>
+        </section>
+      </main>
+
+      <footer className="border-t border-line pb-24 pt-6 text-sm text-muted md:pb-6">
+        <div className="wrap flex flex-wrap justify-between gap-3">
+          <p>{PLACE.name}, {PLACE.tagline}</p>
+          <p>Website by <a className="font-bold text-volt underline" href={whatsappUrl(DEVELOPER.phone, `I want a website like ${PLACE.name}.`)} target="_blank" rel="noreferrer">{DEVELOPER.name}</a></p>
+        </div>
+      </footer>
+
+      <nav aria-label="Quick actions" className="fixed inset-x-0 bottom-0 flex gap-2 border-t border-line bg-page p-3 md:hidden">
+        {PLACE.phone && <a className="btn flex-1" href={`tel:+91${PLACE.phone}`}><Phone size={18} aria-hidden />Call</a>}
+        <a className="btn flex-1" href={hello} target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden />WhatsApp</a>
+        <a className="btn btn-volt flex-1" href="#trial">Free trial</a>
+      </nav>
+    </>
+  );
+}

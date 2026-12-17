@@ -1,0 +1,38 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/oswald";
+
+@theme {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-display: "Oswald Variable", Impact, sans-serif;
+  --color-page: oklch(17% 0.008 130);
+  --color-card: oklch(22% 0.01 130);
+  --color-ink: oklch(96% 0.008 130);
+  --color-muted: oklch(74% 0.02 130);
+  --color-line: oklch(33% 0.015 130);
+  --color-volt: oklch(90% 0.22 123);
+}
+
+html { scroll-behavior: smooth; color-scheme: dark; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation: none !important; } }
+body { background: var(--color-page); color: var(--color-ink); }
+
+@utility wrap { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+@utility label { @apply grid gap-1 text-sm font-bold; }
+@utility field { @apply min-h-11 w-full rounded-lg border border-line bg-page px-3 text-base font-normal text-ink; }
+@utility title { @apply font-display text-4xl font-bold uppercase md:text-6xl; }
+
+@keyframes slide { from { opacity: 0; translate: -2rem 0; } }
+.slide { animation: slide 0.7s ease both; }
+@keyframes run { to { translate: -50% 0; } }
+.run { animation: run 24s linear infinite; }
+
+@layer components {
+  .btn { display: inline-flex; min-height: 2.75rem; cursor: pointer; align-items: center; justify-content: center; gap: 0.5rem;
+    border-radius: 0.5rem; border: 2px solid var(--color-line); padding: 0 1.3rem; font-weight: 800; text-transform: uppercase;
+    font-size: 0.875rem; transition: transform 0.2s ease, border-color 0.2s ease; }
+  .btn:hover { transform: translateY(-2px); border-color: var(--color-volt); }
+  .btn-volt { border-color: var(--color-volt); background: var(--color-volt); color: oklch(17% 0.008 130); }
+}
+
+:focus-visible { outline: 3px solid var(--color-volt); outline-offset: 2px; }
