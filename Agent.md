@@ -24,3 +24,4 @@ a website. React, Vite, Tailwind. English. No backend.
 ## Log
 
 - First version of the gym demo.
+- Added a Content Security Policy to the built page.
