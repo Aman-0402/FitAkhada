@@ -63,9 +63,9 @@ export function useFx() {
 export function Words({ text, from = 0 }: { text: string; from?: number }) {
   return (
     <>
-      {text.split(" ").map((w, i) => (
+      {text.split(" ").map((w, i, words) => (
         <span key={i} className="word" style={{ animationDelay: `${(from + i) * 90}ms` }}>
-          {w}{" "}
+          {w}{i < words.length - 1 ? " " : ""}
         </span>
       ))}
     </>
@@ -86,10 +86,11 @@ export function PhotoStrip({ names }: { names: string[] }) {
 }
 
 /** A photo, or an animated placeholder when there is none or it fails to load. */
-export function Pic({ name, alt, className = "" }: { name?: string; alt: string; className?: string }) {
+export function Pic({ name, alt, icon, className = "" }: { name?: string; alt: string; icon?: React.ReactNode; className?: string }) {
   const [failed, setFailed] = useState(false);
   return (
-    <div className={`ph ${className}`}>
+    <div className={`ph grid place-items-center ${className}`}>
+      {!name && icon}
       {name && !failed && <img src={photo(name)} alt={alt} loading="lazy" decoding="async" onError={() => setFailed(true)} />}
     </div>
   );

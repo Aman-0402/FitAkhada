@@ -3,6 +3,7 @@ import { Dumbbell, MapPin, MessageCircle, Phone } from "lucide-react";
 import { fee, joinMessage, trialMessage, whatsappUrl } from "./logic.js";
 import { DEVELOPER, PLACE } from "./site";
 import { photo, Pic, PhotoStrip, useFx, Words } from "./fx";
+import { Band, Faq, Steps } from "./sections";
 
 const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(PLACE.mapQuery)}`;
 const hello = whatsappUrl(PLACE.phone, `Hello ${PLACE.name}, I have a question.`);
@@ -26,12 +27,14 @@ export default function App() {
       <div className="progress bg-volt" aria-hidden />
       <p className="bg-volt px-4 py-2 text-center text-sm font-bold text-page">Sample website. Name, address, timings and fees are placeholders.</p>
 
-      <header className="wrap flex items-center justify-between gap-3 py-4">
+      <header className="sticky top-0 z-20 border-b border-line bg-page/90 backdrop-blur">
+        <div className="wrap flex items-center justify-between gap-3 py-3">
         <a href="#top" className="flex items-center gap-2 font-display text-3xl font-bold uppercase"><Dumbbell className="text-volt" aria-hidden />{PLACE.name}</a>
         <nav className="hidden gap-6 font-bold md:flex">
           <a href="#plans">Fees</a><a href="#batches">Timings</a><a href="#visit">Visit</a>
         </nav>
         <a className="btn btn-volt" href="#trial">Free trial</a>
+        </div>
       </header>
 
       <section id="top" className="hero-photo flex min-h-[80svh] items-center py-14 [--shade:linear-gradient(90deg,var(--color-page)_15%,color-mix(in_oklab,var(--color-page)_60%,transparent)_65%,color-mix(in_oklab,var(--color-page)_35%,transparent))]">
@@ -63,7 +66,7 @@ export default function App() {
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {PLACE.programs.map((p, i) => (
               <article key={p.name} data-reveal data-tilt className="rounded-xl border border-line bg-card p-6 hover:border-volt">
-                <Pic name={["strength", "weight", "women"][i]} alt="" className="zoom -mx-6 -mt-6 mb-5 aspect-[4/3] rounded-t-xl [--ph-a:var(--color-card)] [--ph-b:var(--color-line)]" />
+                <Pic name={["strength", "weight", "women"][i]} icon={<Dumbbell size={64} strokeWidth={1.2} className="text-volt" aria-hidden />} alt="" className="zoom -mx-6 -mt-6 mb-5 aspect-[4/3] rounded-t-xl [--ph-a:var(--color-card)] [--ph-b:var(--color-line)]" />
                 <p className="font-display text-5xl font-bold text-volt">0{i + 1}</p>
                 <h3 className="mt-4 font-display text-2xl font-bold uppercase">{p.name}</h3>
                 <p className="mt-2 text-muted">{p.text}</p>
@@ -124,12 +127,16 @@ export default function App() {
           </form>
         </section>
 
+        <Steps title="Start in three steps" steps={[["Book a free trial","Send your name, goal and batch on WhatsApp."],["Visit the gym","Try your batch and meet the trainer."],["Pick a plan","Choose the months that suit you and join."]]} />
+        <Faq items={[["Is the first visit really free?","On this sample site, yes. The gym owner sets the real offer."],["Do I pay online?","No. Fees are paid at the gym."],["Which batch should I choose?","Pick the time you can keep every week. You can ask to change it."],["Is a personal trainer required?","No. It is an optional add-on in the fee calculator."]]} />
+
         <section id="visit" className="wrap py-16">
           <h2 className="title" data-reveal>Visit us</h2>
           <p className="mt-4 text-lg">{PLACE.hoursText}</p>
           <p className="text-muted">{PLACE.address}</p>
           <a className="btn mt-4" href={directions} target="_blank" rel="noreferrer"><MapPin size={18} aria-hidden />Open in Google Maps</a>
         </section>
+        <Band image="s1" title="Your first day is the hardest. Book it."><a href="#trial">Book free trial</a></Band>
       </main>
 
       <footer className="border-t border-line pb-24 pt-6 text-sm text-muted md:pb-6">
