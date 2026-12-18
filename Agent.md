@@ -22,6 +22,19 @@ English. No backend.
 - Code: https://github.com/Aman-0402/FitAkhada
 - Stack: React 19, TypeScript, Vite 8, Tailwind CSS 4, lucide-react, Lenis (smooth scroll).
 
+## Pages
+
+Separate HTML files, built by Vite (`build.rollupOptions.input` in `vite.config.ts`). Links between pages are normal links.
+
+| URL | Page | Holds |
+|---|---|---|
+| `/` | Home | Hero with 3D object, photo strip, highlights, steps, closing band |
+| `/membership/` | Main | Fees, batches and the free trial form |
+| `/about/` | About | Story, photo, FAQ |
+| `/contact/` | Contact | Hours, address, map link, WhatsApp |
+
+To add a page: copy a `<slug>/index.html`, set `data-page`, add it to `input` in `vite.config.ts`, add it to `NAV` and `App`.
+
 ## What the site has
 
 - Programs cards
@@ -35,7 +48,9 @@ English. No backend.
 | File | What it holds |
 |---|---|
 | `src/site.ts` | Name, phone, address, hours, prices, "Website by" line. Start here to adapt it for a client. |
-| `src/App.tsx` | Page layout and sections |
+| `src/App.tsx` | All four pages (home, membership, about, contact) plus the shared header, footer and phone bar. `page` decides which one renders. |
+| `src/nav.ts` | `page` (read from `data-page` on the html element) and `href()` for links that work under the base path |
+| `index.html`, `membership/index.html`, `about/index.html`, `contact/index.html` | One real HTML file per page, each with its own title and `data-page`. All load the same script. |
 | `src/logic.js` | fee calculation, join and trial messages. Tested in `test/`. |
 | `src/fx.tsx` | Scroll reveal, card tilt, smooth scroll, headline words, photo strip, photo placeholder |
 | `src/fx.css` | Shared animations and reduced-motion switch-off |
@@ -67,6 +82,8 @@ If a deploy fails with "Fetching artifact metadata failed", re-run it: `gh run r
 - Three.js hero: a turning dumbbell (`src/Hero3D.tsx`) only for screens 760px and wider with WebGL and no reduced-motion setting. It is a separate 133 KB (gzip) file, so phones never download it. `src/wants3d.ts` holds the check and must not import Three.js.
 
 - Removed the scroll progress line at the top of the page.
+
+- Split into four real pages (Home, membership, About, Contact) with a shared header, footer and phone bar.
 
 ## Still to do
 
