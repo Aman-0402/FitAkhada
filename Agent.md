@@ -40,6 +40,7 @@ English. No backend.
 | `src/fx.tsx` | Scroll reveal, card tilt, smooth scroll, headline words, photo strip, photo placeholder |
 | `src/fx.css` | Shared animations and reduced-motion switch-off |
 | `src/sections.tsx` | How-it-works steps, questions and closing band |
+| `src/Hero3D.tsx`, `src/wants3d.ts` | 3D dumbbell in the hero, loaded on demand |
 | `src/index.css` | Theme colours, fonts, buttons |
 | `public/photos/` | hero, s1, s2, s3, s4, s5, s6, strength, weight, women (webp) |
 | `PHOTOS.md` | Source and licence of every photo |
@@ -60,6 +61,10 @@ If a deploy fails with "Fetching artifact metadata failed", re-run it: `gh run r
   parallax-style motion, card tilt, photo strip, progress line, smooth scrolling.
 
 - Section polish: sticky header, how-it-works steps, questions, closing photo band.
+
+- Fixed sideways scrolling on phones before reveal animations ran (`overflow-x: clip` on html and body).
+
+- Three.js hero: a turning dumbbell (`src/Hero3D.tsx`) only for screens 760px and wider with WebGL and no reduced-motion setting. It is a separate 133 KB (gzip) file, so phones never download it. `src/wants3d.ts` holds the check and must not import Three.js.
 
 ## Still to do
 

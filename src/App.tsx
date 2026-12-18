@@ -1,9 +1,13 @@
-import { useState, type FormEvent } from "react";
+import { lazy, Suspense, useState, type FormEvent } from "react";
 import { Dumbbell, MapPin, MessageCircle, Phone } from "lucide-react";
 import { fee, joinMessage, trialMessage, whatsappUrl } from "./logic.js";
 import { DEVELOPER, PLACE } from "./site";
 import { photo, Pic, PhotoStrip, useFx, Words } from "./fx";
 import { Band, Faq, Steps } from "./sections";
+import { wants3D } from "./wants3d";
+
+// Three.js is a separate file that only the visitors who get the 3D hero download.
+const Hero3D = lazy(() => import("./Hero3D"));
 
 const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(PLACE.mapQuery)}`;
 const hello = whatsappUrl(PLACE.phone, `Hello ${PLACE.name}, I have a question.`);
@@ -13,6 +17,7 @@ const words = ["Lift", "Run", "Stretch", "Sweat", "Repeat"];
 
 export default function App() {
   useFx();
+  const [show3D] = useState(wants3D);
   const [plan, setPlan] = useState("m3");
   const [trainer, setTrainer] = useState(false);
   const chosen = fee(PLACE.plans, plan, PLACE.trainerPerMonth, trainer);
@@ -39,9 +44,10 @@ export default function App() {
 
       <section id="top" className="hero-photo flex min-h-[80svh] items-center py-14 [--shade:linear-gradient(90deg,var(--color-page)_15%,color-mix(in_oklab,var(--color-page)_60%,transparent)_65%,color-mix(in_oklab,var(--color-page)_35%,transparent))]">
         <img src={photo("hero")} alt="" fetchPriority="high" />
-        <div className="wrap">
+        {show3D && <Suspense fallback={null}><Hero3D /></Suspense>}
+        <div className="wrap relative">
           <p className="font-bold uppercase tracking-widest text-volt">{PLACE.tagline}</p>
-          <h1 className="mt-4 font-display text-6xl font-bold uppercase leading-[0.95] md:text-[9rem]">
+          <h1 className="mt-4 font-display text-6xl font-bold uppercase leading-[0.95] md:text-[6rem] 2xl:text-[8rem]">
             <Words text="Stronger" /><br /><Words text="than" from={1} /> <span className="text-volt"><Words text="yesterday" from={2} /></span>
           </h1>
           <p className="mt-5 max-w-xl text-lg text-ink">Check the fees, pick your batch and book a free trial on WhatsApp.</p>
