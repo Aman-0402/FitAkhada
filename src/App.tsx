@@ -3,7 +3,7 @@ import { Dumbbell, MapPin, MessageCircle, Phone } from "lucide-react";
 import { fee, joinMessage, trialMessage, whatsappUrl } from "./logic.js";
 import { DEVELOPER, PLACE } from "./site";
 import { photo, Pic, PhotoStrip, useFx, Words } from "./fx";
-import { Band, Faq, Steps } from "./sections";
+import { Band, Faq, Gallery, Steps } from "./sections";
 import { href, page } from "./nav";
 import { wants3D } from "./wants3d";
 
@@ -12,8 +12,8 @@ const Hero3D = lazy(() => import("./Hero3D"));
 
 const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(PLACE.mapQuery)}`;
 const hello = whatsappUrl(PLACE.phone, `Hello ${PLACE.name}, I have a question.`);
-const NAV = [["Home", ""], ["Fees and timings", "membership/"], ["About", "about/"], ["Contact", "contact/"]] as const;
-const current = { home: "", main: "membership/", about: "about/", contact: "contact/" }[page];
+const NAV = [["Home", ""], ["Fees and timings", "membership/"], ["About", "about/"], ["Gallery", "gallery/"], ["Contact", "contact/"]] as const;
+const current = { home: "", main: "membership/", about: "about/", gallery: "gallery/", contact: "contact/" }[page];
 const send = (text: string) => window.open(whatsappUrl(PLACE.phone, text), "_blank", "noopener");
 const rupees = (n: number) => `Rs ${n.toLocaleString("en-IN")}`;
 const words = ["Lift", "Run", "Stretch", "Sweat", "Repeat"];
@@ -43,7 +43,6 @@ export default function App() {
 
   return (
     <>
-      <p className="bg-volt px-4 py-2 text-center text-sm font-bold text-page">Sample website. Name, address, timings and fees are placeholders.</p>
 
       <header className="sticky top-0 z-20 border-b border-line bg-page/90 backdrop-blur">
         <div className="wrap flex items-center justify-between gap-3 py-3">
@@ -53,6 +52,9 @@ export default function App() {
           </nav>
           <a className="btn btn-volt" href={page === "main" ? "#trial" : href("membership/#trial")}>Free trial</a>
         </div>
+        <nav aria-label="Pages (phone)" className="wrap flex gap-5 overflow-x-auto pb-2 text-sm font-bold whitespace-nowrap md:hidden">
+          {NAV.map(([label, slug]) => <a key={label} href={href(slug)} aria-current={slug === current ? "page" : undefined} className="navlink">{label}</a>)}
+        </nav>
       </header>
 
       <main>
@@ -164,14 +166,18 @@ export default function App() {
             <section className="wrap grid items-center gap-10 py-16 lg:grid-cols-2">
               <div data-reveal>
                 <h2 className="title">Built for regulars</h2>
-                <p className="mt-4 text-lg text-muted">
-                  FitAkhada is a sample gym. Replace this with the owner's story: how long they have trained people, what equipment they have and who it suits.
-                </p>
-                <p className="mt-3 text-lg text-muted">Everything on this page is placeholder text and stock photography.</p>
+                <p className="mt-4 text-lg text-muted">FitAkhada is a gym for people who want to train regularly, not just sign up. Free weights, machines and a clear floor for stretching, with trainers on the floor in every batch. Start with a free trial, pick the timing you can keep and build from there.</p>
               </div>
               <Pic name="s4" alt="" className="zoom aspect-[4/3] rounded-xl" />
             </section>
-        <Faq items={[["Is the first visit really free?","On this sample site, yes. The gym owner sets the real offer."],["Do I pay online?","No. Fees are paid at the gym."],["Which batch should I choose?","Pick the time you can keep every week. You can ask to change it."],["Is a personal trainer required?","No. It is an optional add-on in the fee calculator."]]} />
+        <Faq items={[["Is the first visit really free?","Yes. Your first visit is free. Book it and come in during any batch."],["Do I pay online?","No. Fees are paid at the gym."],["Which batch should I choose?","Pick the time you can keep every week. You can ask to change it."],["Is a personal trainer required?","No. It is an optional add-on in the fee calculator."]]} />
+          </>
+        )}
+
+        {page === "gallery" && (
+          <>
+            <Head title="Gallery" text="A look around." image="s6" />
+            <Gallery names={["hero","strength","weight","women","s1","s2","s3","s4","s5","s6"]} />
           </>
         )}
 
