@@ -29,7 +29,6 @@ export default function App() {
 
   return (
     <>
-      <div className="progress bg-volt" aria-hidden />
       <p className="bg-volt px-4 py-2 text-center text-sm font-bold text-page">Sample website. Name, address, timings and fees are placeholders.</p>
 
       <header className="sticky top-0 z-20 border-b border-line bg-page/90 backdrop-blur">

@@ -66,6 +66,8 @@ If a deploy fails with "Fetching artifact metadata failed", re-run it: `gh run r
 
 - Three.js hero: a turning dumbbell (`src/Hero3D.tsx`) only for screens 760px and wider with WebGL and no reduced-motion setting. It is a separate 133 KB (gzip) file, so phones never download it. `src/wants3d.ts` holds the check and must not import Three.js.
 
+- Removed the scroll progress line at the top of the page.
+
 ## Still to do
 
 - Real business name, phone number, address and prices from the client (`src/site.ts`).
