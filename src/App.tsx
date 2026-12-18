@@ -5,6 +5,8 @@ import { DEVELOPER, PLACE } from "./site";
 import { photo, Pic, PhotoStrip, useFx, Words } from "./fx";
 import { Band, Faq, Gallery, Steps } from "./sections";
 import { href, page } from "./nav";
+import { Marquee, Stats, useFlair } from "./flair";
+import { BmiGauge, STATS, WORDS } from "./extras";
 import { wants3D } from "./wants3d";
 
 // Three.js is a separate file that only the visitors who get the 3D hero download.
@@ -20,6 +22,7 @@ const words = ["Lift", "Run", "Stretch", "Sweat", "Repeat"];
 
 export default function App() {
   useFx();
+  useFlair();
   const [show3D] = useState(wants3D);
   const [plan, setPlan] = useState("m3");
   const [trainer, setTrainer] = useState(false);
@@ -97,6 +100,10 @@ export default function App() {
             ))}
           </div>
         </section>
+
+        <Stats items={STATS} />
+        <BmiGauge />
+        <Marquee words={WORDS} />
 
         <Steps title="Start in three steps" steps={[["Book a free trial","Send your name, goal and batch on WhatsApp."],["Visit the gym","Try your batch and meet the trainer."],["Pick a plan","Choose the months that suit you and join."]]} />
             <Band image="s1" title="Your first day is the hardest. Book it."><a href={href("membership/#trial")}>Book free trial</a></Band>
