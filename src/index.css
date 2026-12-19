@@ -28,6 +28,31 @@ body { background: var(--color-page); color: var(--color-ink); }
 @keyframes run { to { translate: -50% 0; } }
 .run { animation: run 24s linear infinite; }
 
+/* Intro (src/Loader.tsx). The whole screen lifts away at the end, like the bar. */
+html.intro, html.intro body { overflow: hidden; }
+.intro-screen { background: radial-gradient(90% 70% at 50% 50%, oklch(25% 0.02 130), oklch(12% 0.008 130) 75%); animation: intro-out 0.45s ease-in 3.55s forwards; }
+@keyframes intro-out { to { opacity: 0; translate: 0 -4rem; } }
+.intro-kg { display: inline-block; animation: kg-in 0.3s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+@keyframes kg-in { from { scale: 1.6; opacity: 0; } }
+.barbell { width: min(92vw, 34rem); overflow: visible; }
+/* Phone intro: the pairs fly in one after another, the screen jolts, then the bar goes up. */
+.intro-flat .plate rect:first-child { animation: from-left 0.3s cubic-bezier(0.55, 0, 1, 0.45) both; }
+.intro-flat .plate rect:last-child { animation: from-right 0.3s cubic-bezier(0.55, 0, 1, 0.45) both; }
+.intro-flat .plate-1 rect { animation-delay: 0.3s !important; }
+.intro-flat .plate-2 rect { animation-delay: 0.85s !important; }
+.intro-flat .plate-3 rect { animation-delay: 1.4s !important; }
+.intro-flat .plate-4 rect { animation-delay: 1.95s !important; }
+@keyframes from-left { from { translate: -60vw 0; opacity: 0; } }
+@keyframes from-right { from { translate: 60vw 0; opacity: 0; } }
+.intro-flat { animation: jolt 0.2s 0.6s, jolt2 0.2s 1.15s, jolt 0.2s 1.7s, jolt2 0.2s 2.25s; }
+@keyframes jolt { 30% { translate: 0 0.6rem; } 65% { translate: 0 -0.25rem; } }
+@keyframes jolt2 { 30% { translate: 0 0.6rem; } 65% { translate: 0 -0.25rem; } }
+.intro-bar { animation: bar-up 0.9s cubic-bezier(0.6, 0, 0.9, 0.4) 2.85s forwards; }
+@keyframes bar-up { to { translate: 0 -75vh; } }
+/* Phone hero: a slow press. */
+.hero-bar { width: min(100%, 22rem); margin: 2.5rem auto 0; animation: press 2.8s ease-in-out infinite; }
+@keyframes press { 0%, 100% { translate: 0 0.75rem; } 45%, 60% { translate: 0 -0.9rem; rotate: -1.5deg; } }
+
 @layer components {
   .btn { display: inline-flex; min-height: 2.75rem; cursor: pointer; align-items: center; justify-content: center; gap: 0.5rem;
     border-radius: 0.5rem; border: 2px solid var(--color-line); padding: 0 1.3rem; font-weight: 800; text-transform: uppercase;

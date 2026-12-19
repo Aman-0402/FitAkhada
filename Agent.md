@@ -57,6 +57,10 @@ To add a page: copy a `<slug>/index.html`, set `data-page`, add it to `input` in
 | `src/fx.css` | Shared animations and reduced-motion switch-off |
 | `src/sections.tsx` | How-it-works steps, questions and closing band |
 | `src/Hero3D.tsx`, `src/wants3d.ts` | 3D dumbbell in the hero, loaded on demand |
+| `src/Loader.tsx`, `src/loader3d.ts` | Intro, once per visit |
+| `src/Barbell.tsx` | Flat barbell for the phone intro and hero |
+| `src/iron.ts` | 3D plates and grip shared by hero and intro |
+| `src/cards.tsx` | Contact cards |
 | `src/index.css` | Theme colours, fonts, buttons |
 | `public/photos/` | hero, s1, s2, s3, s4, s5, s6, strength, weight, women (webp) |
 | `PHOTOS.md` | Source and licence of every photo |
@@ -71,6 +75,7 @@ If a deploy fails with "Fetching artifact metadata failed", re-run it: `gh run r
 
 ## Progress
 
+- 2026-12-20: full pass. 4-second intro once per visit (`src/Loader.tsx`; 3D barbell in `src/loader3d.ts` on wide screens, flat drawing on phones; `?intro` replays it). Hero dumbbell rebuilt with rounded rubber plates and a knurled grip, and it sways instead of spinning (`src/iron.ts`). Phones get a pressing barbell in the hero. Yoga card has a photo. About gained "What you get on the floor" and a closing band. Contact is three cards with an open-now line and ready questions. Thin step borders, two gallery columns on phones.
 - 2026-12-20: the second row of the Home word strip showed only dots; its words are visible now. Long headings can wrap on narrow phones.
 - 2026-12-18: added README.md (what the site is, live link, pages).
 - First version of the gym demo: features above, tests, GitHub Pages deploy.

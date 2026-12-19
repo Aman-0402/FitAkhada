@@ -1,9 +1,10 @@
 import { useEffect, useRef } from "react";
 import {
-  AmbientLight, CylinderGeometry, DirectionalLight, Group, Mesh, MeshStandardMaterial, PMREMGenerator,
+  AmbientLight, DirectionalLight, Group, Mesh, PMREMGenerator,
   PerspectiveCamera, PointLight, Scene, WebGLRenderer, SRGBColorSpace, ACESFilmicToneMapping,
 } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { grip, ironKit, plate, rod } from "./iron";
 
 /** A dumbbell that turns slowly and leans towards the pointer. Drawing stops off screen and in hidden tabs. */
 export default function Hero3D() {
@@ -29,22 +30,16 @@ export default function Hero3D() {
     volt.position.set(-3.5, -1.5, 2.5);
     scene.add(volt);
 
-    const iron = new MeshStandardMaterial({ color: 0x33372f, metalness: 0.75, roughness: 0.42 });
-    const steel = new MeshStandardMaterial({ color: 0xc9ccd0, metalness: 1, roughness: 0.22 });
-    const ring = new MeshStandardMaterial({ color: 0xc8f31d, metalness: 0.3, roughness: 0.45, emissive: 0x4a6004, emissiveIntensity: 0.35 });
-    const part = (geo: CylinderGeometry, mat: MeshStandardMaterial, x: number) => {
-      const m = new Mesh(geo, mat);
-      m.rotation.z = Math.PI / 2;
-      m.position.x = x;
-      return m;
-    };
+    const kit = ironKit();
     const bell = new Group();
-    bell.add(part(new CylinderGeometry(0.12, 0.12, 4.6, 40), steel, 0));
+    bell.add(rod(0.17, 4.4, kit.steel), grip(kit, 0.172, 1.7));
     for (const side of [-1, 1]) {
-      bell.add(part(new CylinderGeometry(1.15, 1.15, 0.34, 56), iron, side * 1.45));
-      bell.add(part(new CylinderGeometry(0.9, 0.9, 0.3, 56), iron, side * 1.78));
-      bell.add(part(new CylinderGeometry(1.19, 1.19, 0.08, 56), ring, side * 1.45));
-      bell.add(part(new CylinderGeometry(0.19, 0.19, 0.5, 32), steel, side * 2.1));
+      for (const [r, w, at] of [[1.15, 0.36, 1.45], [0.95, 0.32, 1.83]]) {
+        const p = plate(kit, r, w);
+        p.position.x = side * at;
+        bell.add(p);
+      }
+      bell.add(rod(0.3, 0.16, kit.volt, side * 1.16), rod(0.2, 0.3, kit.steel, side * 2.16));
     }
     bell.rotation.set(0.35, -0.5, -0.25);
     scene.add(bell);
@@ -85,7 +80,8 @@ export default function Hero3D() {
       }
       turn += (now - last) / 1000;
       last = now;
-      bell.rotation.y = -0.5 + turn * 0.35 + px * 0.25;
+      // Sways either side of a three-quarter view: a full turn would show it end-on, as a flat disc.
+      bell.rotation.y = -0.45 + Math.sin(turn * 0.5) * 0.4 + px * 0.25;
       bell.rotation.x = 0.35 + py * 0.15 + Math.sin(turn * 0.8) * 0.05;
       bell.position.y = Math.sin(turn * 1.1) * 0.12;
       renderer.render(scene, camera);
@@ -100,7 +96,7 @@ export default function Hero3D() {
       scene.traverse((o) => {
         if (o instanceof Mesh) o.geometry.dispose();
       });
-      [iron, steel, ring].forEach((m) => m.dispose());
+      Object.values(kit).forEach((m) => m.dispose());
       scene.environment?.dispose();
       pmrem.dispose();
       renderer.dispose();

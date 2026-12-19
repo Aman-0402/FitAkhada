@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState, type FormEvent } from "react";
-import { Dumbbell, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Dumbbell, MessageCircle, Phone } from "lucide-react";
 import { fee, joinMessage, trialMessage, whatsappUrl } from "./logic.js";
 import { DEVELOPER, PLACE } from "./site";
 import { photo, Pic, PhotoStrip, useFx, Words } from "./fx";
@@ -8,11 +8,12 @@ import { href, page } from "./nav";
 import { Marquee, Stats, useFlair } from "./flair";
 import { BmiGauge, STATS, WORDS } from "./extras";
 import { wants3D } from "./wants3d";
+import { Barbell } from "./Barbell";
+import { ContactCards } from "./cards";
 
 // Three.js is a separate file that only the visitors who get the 3D hero download.
 const Hero3D = lazy(() => import("./Hero3D"));
 
-const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(PLACE.mapQuery)}`;
 const hello = whatsappUrl(PLACE.phone, `Hello ${PLACE.name}, I have a question.`);
 const NAV = [["Home", ""], ["Fees and timings", "membership/"], ["About", "about/"], ["Gallery", "gallery/"], ["Contact", "contact/"]] as const;
 const current = { home: "", main: "membership/", about: "about/", gallery: "gallery/", contact: "contact/" }[page];
@@ -35,7 +36,7 @@ export default function App() {
 
 
   const Head = ({ title, text, image }: { title: string; text: string; image: string }) => (
-    <section className="hero-photo flex min-h-[34svh] items-center py-12 [--shade:linear-gradient(90deg,var(--color-page)_20%,color-mix(in_oklab,var(--color-page)_65%,transparent)_70%,color-mix(in_oklab,var(--color-page)_40%,transparent))]">
+    <section className="hero-photo flex min-h-[34svh] items-center py-12 [--shade:linear-gradient(90deg,var(--color-page)_20%,color-mix(in_oklab,var(--color-page)_65%,transparent)_70%,color-mix(in_oklab,var(--color-page)_40%,transparent))] max-md:[--shade:color-mix(in_oklab,var(--color-page)_70%,transparent)]">
       <img src={photo(image)} alt="" fetchPriority="high" />
       <div className="wrap relative">
         <h1 className="font-display text-5xl font-bold uppercase leading-tight md:text-7xl"><Words text={title} /></h1>
@@ -76,6 +77,8 @@ export default function App() {
             <a className="btn btn-volt" href={href("membership/#trial")}>Book free trial</a>
             <a className="btn" href={href("membership/#plans")}>See fees</a>
           </div>
+          {/* Phones get no 3D dumbbell, so a flat barbell presses up and down here. */}
+          <Barbell className="hero-bar md:hidden" />
         </div>
       </section>
 
@@ -92,7 +95,7 @@ export default function App() {
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {PLACE.programs.map((p, i) => (
               <article key={p.name} data-reveal data-tilt className="rounded-xl border border-line bg-card p-6 hover:border-volt">
-                <Pic name={["strength", "weight", "women"][i]} icon={<Dumbbell size={64} strokeWidth={1.2} className="text-volt" aria-hidden />} alt="" className="zoom -mx-6 -mt-6 mb-5 aspect-[4/3] rounded-t-xl [--ph-a:var(--color-card)] [--ph-b:var(--color-line)]" />
+                <Pic name={["strength", "weight", "women", "yoga"][i]} icon={<Dumbbell size={64} strokeWidth={1.2} className="text-volt" aria-hidden />} alt="" className="zoom -mx-6 -mt-6 mb-5 aspect-[4/3] rounded-t-xl [--ph-a:var(--color-card)] [--ph-b:var(--color-line)]" />
                 <p className="font-display text-5xl font-bold text-volt">0{i + 1}</p>
                 <h3 className="mt-4 font-display text-2xl font-bold uppercase">{p.name}</h3>
                 <p className="mt-2 text-muted">{p.text}</p>
@@ -177,7 +180,9 @@ export default function App() {
               </div>
               <Pic name="s4" alt="" className="zoom aspect-[4/3] rounded-xl" />
             </section>
+        <Steps title="What you get on the floor" steps={[["Weights and machines","Free weights, machines and a clear floor for stretching."],["A trainer in every batch","Someone on the floor to show you and correct you."],["A time you can keep","Pick a batch, and ask to change it if your week changes."]]} />
         <Faq items={[["Is the first visit really free?","Yes. Your first visit is free. Book it and come in during any batch."],["Do I pay online?","No. Fees are paid at the gym."],["Which batch should I choose?","Pick the time you can keep every week. You can ask to change it."],["Is a personal trainer required?","No. It is an optional add-on in the fee calculator."]]} />
+            <Band image="s1" title="Your first day is the hardest. Book it."><a href={href("membership/#trial")}>Book free trial</a></Band>
           </>
         )}
 
@@ -191,22 +196,7 @@ export default function App() {
         {page === "contact" && (
           <>
             <Head title="Contact" text="Find the gym or ask a question on WhatsApp." image="s5" />
-            <section className="wrap grid gap-8 py-16 md:grid-cols-3">
-              <div data-reveal>
-                <h2 className="font-display text-2xl font-bold uppercase">Hours</h2>
-                <p className="mt-2 text-lg">{PLACE.hoursText}</p>
-              </div>
-              <div data-reveal>
-                <h2 className="font-display text-2xl font-bold uppercase">Address</h2>
-                <p className="mt-2 text-lg text-muted">{PLACE.address}</p>
-                <a className="btn mt-4" href={directions} target="_blank" rel="noreferrer"><MapPin size={18} aria-hidden />Open in Google Maps</a>
-              </div>
-              <div data-reveal>
-                <h2 className="font-display text-2xl font-bold uppercase">Ask us</h2>
-                <p className="mt-2 text-lg text-muted">Fees, batches or a trainer.</p>
-                <a className="btn btn-volt mt-4" href={hello} target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden />WhatsApp</a>
-              </div>
-            </section>
+            <ContactCards />
             <Band image="s1" title="Your first day is the hardest. Book it."><a href={href("membership/#trial")}>Book free trial</a></Band>
           </>
         )}
