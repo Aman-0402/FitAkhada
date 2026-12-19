@@ -31,6 +31,7 @@ Separate HTML files, built by Vite (`build.rollupOptions.input` in `vite.config.
 | `/` | Home | Hero with 3D object, photo strip, highlights, steps, closing band |
 | `/membership/` | Main | Fees, batches and the free trial form |
 | `/about/` | About | Story, photo, FAQ |
+| `/gallery/` | Gallery | Photo wall |
 | `/contact/` | Contact | Hours, address, map link, WhatsApp |
 
 To add a page: copy a `<slug>/index.html`, set `data-page`, add it to `input` in `vite.config.ts`, add it to `NAV` and `App`.
@@ -70,6 +71,7 @@ If a deploy fails with "Fetching artifact metadata failed", re-run it: `gh run r
 
 ## Progress
 
+- 2026-12-20: the second row of the Home word strip showed only dots; its words are visible now. Long headings can wrap on narrow phones.
 - 2026-12-18: added README.md (what the site is, live link, pages).
 - First version of the gym demo: features above, tests, GitHub Pages deploy.
 - Added a Content Security Policy to the built page.
