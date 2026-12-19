@@ -50,6 +50,20 @@ export function Band({ image, title, children }: { image: string; title: string;
   );
 }
 
+/** Each photo's size, so its space is kept while it loads and the wall does not jump. */
+const SIZES: Record<string, [number, number]> = {
+  hero: [1024, 683],
+  strength: [900, 599],
+  weight: [900, 584],
+  women: [600, 337],
+  s1: [640, 427],
+  s2: [640, 427],
+  s3: [640, 480],
+  s4: [640, 427],
+  s5: [600, 400],
+  s6: [600, 400],
+};
+
 /** Photo wall with a lightbox. Arrow keys move, Escape closes. Plain dialog, so focus is handled by the browser. */
 export function Gallery({ names }: { names: string[] }) {
   const box = useRef<HTMLDialogElement>(null);
@@ -61,7 +75,7 @@ export function Gallery({ names }: { names: string[] }) {
         {names.map((n, i) => (
           <li key={n} data-reveal>
             <button type="button" aria-label={`Open photo ${i + 1} of ${names.length}`} onClick={() => { setAt(i); box.current?.showModal(); }}>
-              <img src={photo(n)} alt="" loading="lazy" decoding="async" />
+              <img src={photo(n)} alt="" width={SIZES[n]?.[0]} height={SIZES[n]?.[1]} loading="lazy" decoding="async" />
             </button>
           </li>
         ))}

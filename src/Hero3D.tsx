@@ -74,7 +74,8 @@ export default function Hero3D() {
     let last = performance.now();
     const draw = (now: number) => {
       frame = requestAnimationFrame(draw);
-      if (!onScreen || document.hidden) {
+      // Also rests while the intro covers the page.
+      if (!onScreen || document.hidden || document.documentElement.classList.contains("intro")) {
         last = now;
         return;
       }

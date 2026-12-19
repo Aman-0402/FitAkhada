@@ -75,6 +75,7 @@ If a deploy fails with "Fetching artifact metadata failed", re-run it: `gh run r
 
 ## Progress
 
+- 2026-12-20: gallery keeps each photo's space while loading; the hero 3D rests while the intro is on screen.
 - 2026-12-20: full pass. 4-second intro once per visit (`src/Loader.tsx`; 3D barbell in `src/loader3d.ts` on wide screens, flat drawing on phones; `?intro` replays it). Hero dumbbell rebuilt with rounded rubber plates and a knurled grip, and it sways instead of spinning (`src/iron.ts`). Phones get a pressing barbell in the hero. Yoga card has a photo. About gained "What you get on the floor" and a closing band. Contact is three cards with an open-now line and ready questions. Thin step borders, two gallery columns on phones.
 - 2026-12-20: the second row of the Home word strip showed only dots; its words are visible now. Long headings can wrap on narrow phones.
 - 2026-12-18: added README.md (what the site is, live link, pages).
@@ -101,4 +102,5 @@ If a deploy fails with "Fetching artifact metadata failed", re-run it: `gh run r
 
 - Real business name, phone number, address and prices from the client (`src/site.ts`).
 - The owner's own photos in place of the stock ones.
-- Accessibility audit, speed budget and uptime monitoring have not been done.
+- Accessibility: checked 2026-12-20, five pages at 320 to 2560px, no automated (axe) errors. Not checked with a screen reader or on a real phone.
+- Speed budget and uptime monitoring are not set up.
