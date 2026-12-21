@@ -57,8 +57,9 @@ To add a page: copy a `<slug>/index.html`, set `data-page`, add it to `input` in
 | `src/fx.css` | Shared animations and reduced-motion switch-off |
 | `src/sections.tsx` | How-it-works steps, questions and closing band |
 | `src/Hero3D.tsx`, `src/wants3d.ts` | 3D dumbbell in the hero, loaded on demand |
-| `src/Loader.tsx`, `src/loader3d.ts` | Intro, once per visit |
-| `src/Barbell.tsx` | Flat barbell for the phone intro and hero |
+| `src/Loader.tsx` | Intro, once per visit: plays `public/intro.mp4`, or the drawn barbell if it cannot; `?intro` replays it |
+| `src/film.ts` | Dev only: the opening film (plates slam on, the bar is dropped), saved frame by frame into `public/intro.mp4` |
+| `src/Barbell.tsx` | Flat barbell for the stand-in intro and the phone hero |
 | `src/iron.ts` | 3D plates and grip shared by hero and intro |
 | `src/cards.tsx` | Contact cards |
 | `src/index.css` | Theme colours, fonts, buttons |
@@ -75,6 +76,8 @@ If a deploy fails with "Fetching artifact metadata failed", re-run it: `gh run r
 
 ## Progress
 
+- 2026-12-22: new opening: a 3D film of plates slamming onto a bar that is then dropped; phones get it too. To remake it: in the dev server call `const f = await mountFilm(720, 2)` from `src/film.ts`, save `f.frame(i / 30)` up to `LENGTH`, encode with ffmpeg as H.264 (`-crf 26 -x264-params aq-mode=3:aq-strength=1.2 -pix_fmt yuv420p -movflags +faststart -an`, BT.709).
+- 2026-12-22: the hero dumbbell was drawn too big and cut off on Retina screens; fixed.
 - 2026-12-21: Phone header. The row of page links that slid off the screen is gone. Below 768px one menu button opens a panel with every page, the opening hours, Call and WhatsApp (`src/PhoneMenu.tsx`, `src/menu.css`; page names, icons and hints are listed in `PhoneMenu.tsx`).
 - 2026-12-20: gallery keeps each photo's space while loading; the hero 3D rests while the intro is on screen.
 - 2026-12-20: full pass. 4-second intro once per visit (`src/Loader.tsx`; 3D barbell in `src/loader3d.ts` on wide screens, flat drawing on phones; `?intro` replays it). Hero dumbbell rebuilt with rounded rubber plates and a knurled grip, and it sways instead of spinning (`src/iron.ts`). Phones get a pressing barbell in the hero. Yoga card has a photo. About gained "What you get on the floor" and a closing band. Contact is three cards with an open-now line and ready questions. Thin step borders, two gallery columns on phones.

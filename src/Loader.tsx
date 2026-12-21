@@ -3,31 +3,38 @@ import { Barbell } from "./Barbell";
 import { PLACE } from "./site";
 
 const KEY = "fitakhada-intro";
-/** Total length, and the moments the count goes up (they match HITS in loader3d.ts). */
-const SECONDS = 4;
-const STEPS = [600, 1150, 1700, 2250];
+/** Seconds in the film when each pair of plates hits, and the weight on the bar after it (see film.ts). */
+const HITS = [0.75, 1.3, 1.85, 2.4];
+const LOADED = [70, 110, 140, 160];
+/** When the bar lands and the name appears. */
+const DROP = 3.35;
 
-/** Phones get the flat barbell, so they never download Three.js. */
-const onPhone = () => !matchMedia("(min-width: 760px)").matches;
-
-/** Show the intro once per visit, and not with reduced motion. Wide screens also need WebGL2. `?intro` forces it. */
-function wantsIntro() {
+/** Once per visit, and not with reduced motion. `?intro` forces it. */
+function wanted() {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
   try {
-    if (!onPhone() && !document.createElement("canvas").getContext("webgl2")) return false;
-    if (new URLSearchParams(location.search).has("intro")) return true;
-    return !sessionStorage.getItem(KEY);
+    return new URLSearchParams(location.search).has("intro") || !sessionStorage.getItem(KEY);
   } catch {
     return false;
   }
 }
 
-/** A full-screen intro: plates slam onto a barbell, the weight counts up, the bar is lifted and the page shows. */
+/** True when the visitor asked the browser to save data, so no film is fetched. */
+const savingData = () => (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+
+/**
+ * Plates slam onto a bar, the weight counts up, the bar is dropped and the page shows. The film
+ * is a video drawn from the site's own 3D plates (src/film.ts). If it cannot play, a drawn
+ * barbell stands in.
+ */
 export default function Loader() {
-  const [open, setOpen] = useState(wantsIntro);
-  const [flat] = useState(onPhone);
+  const [open, setOpen] = useState(wanted);
+  const [drawn, setDrawn] = useState(savingData);
   const [kg, setKg] = useState(20);
-  const host = useRef<HTMLDivElement>(null);
+  const [down, setDown] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const video = useRef<HTMLVideoElement>(null);
+  const playing = useRef(false);
 
   const close = () => {
     try {
@@ -40,43 +47,76 @@ export default function Loader() {
 
   useEffect(() => {
     if (!open) return;
-    const html = document.documentElement;
-    html.classList.add("intro");
-    let gone = false;
-    let stop = () => {};
-    let timers: number[] = [];
-    // The clock starts when there is something to see.
-    const run = () => {
-      timers = STEPS.map((ms, i) => window.setTimeout(() => setKg(40 + i * 20), ms));
-      timers.push(window.setTimeout(close, SECONDS * 1000));
-    };
-    if (flat) run();
-    else
-      import("./loader3d")
-        .then(({ startLoader }) => {
-          if (gone || !host.current) return;
-          stop = startLoader(host.current);
-          run();
-        })
-        .catch(close);
+    document.documentElement.classList.add("intro");
+    const key = (e: KeyboardEvent) => e.key === "Escape" && close();
+    addEventListener("keydown", key);
     return () => {
-      gone = true;
-      timers.forEach(clearTimeout);
-      stop();
-      html.classList.remove("intro");
+      removeEventListener("keydown", key);
+      document.documentElement.classList.remove("intro");
     };
   }, [open]);
 
+  // The film: start it, follow it, and give up on it if it does not start soon.
+  useEffect(() => {
+    if (!open || drawn || leaving) return;
+    const film = video.current!;
+    film.muted = true;
+    film.play().catch(() => setDrawn(true));
+    let frame = requestAnimationFrame(function follow() {
+      const hits = HITS.filter((at) => film.currentTime >= at).length;
+      setKg(hits ? LOADED[hits - 1] : 20);
+      setDown(film.currentTime >= DROP);
+      frame = requestAnimationFrame(follow);
+    });
+    const slow = setTimeout(() => !playing.current && setDrawn(true), 2500);
+    const stuck = setTimeout(() => setLeaving(true), 9000);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(slow);
+      clearTimeout(stuck);
+    };
+  }, [open, drawn, leaving]);
+
+  // The drawn barbell keeps its own time (the delays are in index.css).
+  useEffect(() => {
+    if (!open || !drawn) return;
+    const timers = [600, 1150, 1700, 2250].map((ms, i) => setTimeout(() => setKg(LOADED[i]), ms));
+    timers.push(setTimeout(() => setDown(true), 2250), setTimeout(() => setLeaving(true), 3550));
+    return () => timers.forEach(clearTimeout);
+  }, [open, drawn]);
+
+  useEffect(() => {
+    if (!leaving) return;
+    const timer = setTimeout(close, 450);
+    return () => clearTimeout(timer);
+  }, [leaving]);
+
   if (!open) return null;
   return (
-    <div className="intro-screen fixed inset-0 z-[100] text-ink" role="status" aria-label={`Loading ${PLACE.name}`}>
-      <div ref={host} className={`absolute inset-0 grid place-items-center overflow-hidden ${flat ? "intro-flat" : ""}`} aria-hidden>
-        {flat && <Barbell className="intro-bar" />}
-      </div>
-      <p className="pointer-events-none absolute inset-x-0 top-[16%] text-center font-display text-6xl font-bold uppercase sm:text-8xl" aria-hidden>
+    <div className="intro-screen fixed inset-0 z-[100] text-ink" data-leaving={leaving || undefined} role="status" aria-label={`Loading ${PLACE.name}`}>
+      {drawn ? (
+        <div className="intro-flat absolute inset-0 grid place-items-center overflow-hidden" aria-hidden>
+          <Barbell className="intro-bar" />
+        </div>
+      ) : (
+        <div className="absolute inset-0 grid place-items-center overflow-hidden" aria-hidden>
+          <video
+            ref={video}
+            className="intro-film"
+            src={`${import.meta.env.BASE_URL}intro.mp4`}
+            muted
+            playsInline
+            preload="auto"
+            onPlaying={() => (playing.current = true)}
+            onEnded={() => setLeaving(true)}
+            onError={() => setDrawn(true)}
+          />
+        </div>
+      )}
+      <p className="intro-title pointer-events-none absolute inset-x-0 top-[14%] text-center font-display text-6xl font-bold uppercase sm:text-8xl" data-on={down || drawn || undefined} aria-hidden>
         {PLACE.name}
       </p>
-      <p className="pointer-events-none absolute inset-x-0 bottom-[max(3rem,env(safe-area-inset-bottom))] text-center font-display text-7xl font-bold tabular-nums text-volt sm:text-8xl" aria-hidden>
+      <p className="pointer-events-none absolute inset-x-0 bottom-[max(4.5rem,env(safe-area-inset-bottom))] text-center font-display text-7xl font-bold tabular-nums text-volt sm:text-8xl" aria-hidden>
         <span key={kg} className="intro-kg">{kg}</span>
         <span className="ml-2 text-3xl text-ink">kg</span>
       </p>

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AmbientLight, DirectionalLight, Group, Mesh, PMREMGenerator,
   PerspectiveCamera, PointLight, Scene, WebGLRenderer, SRGBColorSpace, ACESFilmicToneMapping,
@@ -9,15 +9,28 @@ import { grip, ironKit, plate, rod } from "./iron";
 /** A dumbbell that turns slowly and leans towards the pointer. Drawing stops off screen and in hidden tabs. */
 export default function Hero3D() {
   const box = useRef<HTMLDivElement>(null);
+  const [go, setGo] = useState(false);
+
+  // Setting up 3D stalls a slow machine for a moment: not while the opening film is playing.
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (document.documentElement.classList.contains("intro")) return;
+      setGo(true);
+      clearInterval(timer);
+    }, 100);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     const host = box.current;
-    if (!host) return;
+    if (!host || !go) return;
     const renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.toneMapping = ACESFilmicToneMapping;
     host.appendChild(renderer.domElement);
+    // Without this the canvas shows at its buffer size: far too big on Retina and other high-density screens.
+    renderer.domElement.style.width = renderer.domElement.style.height = "100%";
 
     const scene = new Scene();
     const pmrem = new PMREMGenerator(renderer);
@@ -103,7 +116,7 @@ export default function Hero3D() {
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, []);
+  }, [go]);
 
   return <div ref={box} className="pointer-events-none absolute inset-y-0 right-0 hidden w-[48%] md:block" aria-hidden />;
 }
