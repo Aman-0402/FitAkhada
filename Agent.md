@@ -56,7 +56,7 @@ To add a page: copy a `<slug>/index.html`, set `data-page`, add it to `input` in
 | `src/fx.tsx` | Scroll reveal, card tilt, smooth scroll, headline words, photo strip, photo placeholder |
 | `src/fx.css` | Shared animations and reduced-motion switch-off |
 | `src/sections.tsx` | How-it-works steps, questions and closing band |
-| `src/Hero3D.tsx`, `src/wants3d.ts` | 3D dumbbell in the hero, loaded on demand |
+| `src/Hero3D.tsx`, `src/Athlete.ts`, `src/wants3d.ts` | 3D lifter in the hero (alternating hammer curls on a mat, a rep counter chip), loaded on demand. `Athlete.ts` builds the figure from simple shapes; `iron.ts` has the dumbbell parts |
 | `src/Loader.tsx` | Intro, once per visit: plays `public/intro.mp4`, or the drawn barbell if it cannot; `?intro` replays it |
 | `src/film.ts` | Dev only: the opening film (plates slam on, the bar is dropped), saved frame by frame into `public/intro.mp4` |
 | `src/Barbell.tsx` | Flat barbell for the stand-in intro and the phone hero |
@@ -76,6 +76,7 @@ If a deploy fails with "Fetching artifact metadata failed", re-run it: `gh run r
 
 ## Progress
 
+- 2026-12-23: the hero 3D dumbbell was replaced by a stylised lifter doing alternating hammer curls (biceps flex, breathing, a head band and dark glasses, a rubber mat with a bright ring and glow, a "Hammer curl, rep N" chip). It turns a little towards the pointer and keeps still with reduced motion. Phones still get no 3D.
 - 2026-12-22: `recover.ts` (a build plugin) adds `recover.js` to every page: if a script or stylesheet of the site 404s after a deploy (old cached HTML), the page reloads once by itself instead of staying blank.
 - 2026-12-22: new opening: a 3D film of plates slamming onto a bar that is then dropped; phones get it too. To remake it: in the dev server call `const f = await mountFilm(720, 2)` from `src/film.ts`, save `f.frame(i / 30)` up to `LENGTH`, encode with ffmpeg as H.264 (`-crf 26 -x264-params aq-mode=3:aq-strength=1.2 -pix_fmt yuv420p -movflags +faststart -an`, BT.709).
 - 2026-12-22: the hero dumbbell was drawn too big and cut off on Retina screens; fixed.

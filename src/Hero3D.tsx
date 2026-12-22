@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  AmbientLight, DirectionalLight, Group, Mesh, PMREMGenerator,
+  AmbientLight, DirectionalLight, PMREMGenerator,
   PerspectiveCamera, PointLight, Scene, WebGLRenderer, SRGBColorSpace, ACESFilmicToneMapping,
 } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { grip, ironKit, plate, rod } from "./iron";
+import { makeAthlete } from "./Athlete";
 
-/** A dumbbell that turns slowly and leans towards the pointer. Drawing stops off screen and in hidden tabs. */
+/** A lifter doing alternating hammer curls, turning a little towards the pointer. Drawing stops off screen and in hidden tabs. */
 export default function Hero3D() {
   const box = useRef<HTMLDivElement>(null);
+  const tag = useRef<HTMLSpanElement>(null);
   const [go, setGo] = useState(false);
 
   // Setting up 3D stalls a slow machine for a moment: not while the opening film is playing.
@@ -28,6 +29,7 @@ export default function Hero3D() {
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.toneMapping = ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.9;
     host.appendChild(renderer.domElement);
     // Without this the canvas shows at its buffer size: far too big on Retina and other high-density screens.
     renderer.domElement.style.width = renderer.domElement.style.height = "100%";
@@ -35,30 +37,24 @@ export default function Hero3D() {
     const scene = new Scene();
     const pmrem = new PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.45;
     scene.add(new AmbientLight(0xffffff, 0.35));
-    const key = new DirectionalLight(0xffffff, 3.2);
+    const key = new DirectionalLight(0xffffff, 2.1);
     key.position.set(3, 4, 5);
     scene.add(key);
     const volt = new PointLight(0xc8f31d, 90, 14);
     volt.position.set(-3.5, -1.5, 2.5);
     scene.add(volt);
 
-    const kit = ironKit();
-    const bell = new Group();
-    bell.add(rod(0.17, 4.4, kit.steel), grip(kit, 0.172, 1.7));
-    for (const side of [-1, 1]) {
-      for (const [r, w, at] of [[1.15, 0.36, 1.45], [0.95, 0.32, 1.83]]) {
-        const p = plate(kit, r, w);
-        p.position.x = side * at;
-        bell.add(p);
-      }
-      bell.add(rod(0.3, 0.16, kit.volt, side * 1.16), rod(0.2, 0.3, kit.steel, side * 2.16));
-    }
-    bell.rotation.set(0.35, -0.5, -0.25);
-    scene.add(bell);
+    const athlete = makeAthlete();
+    const person = athlete.group;
+    person.rotation.y = -0.5;
+    scene.add(person);
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const camera = new PerspectiveCamera(32, 1, 0.1, 50);
-    camera.position.set(0, 0, 11);
+    const camera = new PerspectiveCamera(32, 1, 0.1, 60);
+    camera.position.set(0, 2.3, 10.4);
+    camera.lookAt(0, 1.85, 0);
 
     const size = () => {
       const { width, height } = host.getBoundingClientRect();
@@ -94,10 +90,14 @@ export default function Hero3D() {
       }
       turn += (now - last) / 1000;
       last = now;
-      // Sways either side of a three-quarter view: a full turn would show it end-on, as a flat disc.
-      bell.rotation.y = -0.45 + Math.sin(turn * 0.5) * 0.4 + px * 0.25;
-      bell.rotation.x = 0.35 + py * 0.15 + Math.sin(turn * 0.8) * 0.05;
-      bell.position.y = Math.sin(turn * 1.1) * 0.12;
+      // The lifter faces three-quarters on and turns a little towards the pointer.
+      person.rotation.y += (-0.5 + px * 0.35 + Math.sin(turn * 0.35) * 0.12 - person.rotation.y) * 0.06;
+      athlete.update(turn, still);
+      const rep = athlete.reps(turn);
+      if (tag.current && tag.current.dataset.rep !== String(rep)) {
+        tag.current.dataset.rep = String(rep);
+        tag.current.textContent = `Hammer curl, rep ${rep}`;
+      }
       renderer.render(scene, camera);
     };
     frame = requestAnimationFrame(draw);
@@ -107,10 +107,7 @@ export default function Hero3D() {
       removeEventListener("pointermove", move);
       resize.disconnect();
       seen.disconnect();
-      scene.traverse((o) => {
-        if (o instanceof Mesh) o.geometry.dispose();
-      });
-      Object.values(kit).forEach((m) => m.dispose());
+      athlete.dispose();
       scene.environment?.dispose();
       pmrem.dispose();
       renderer.dispose();
@@ -118,5 +115,10 @@ export default function Hero3D() {
     };
   }, [go]);
 
-  return <div ref={box} className="pointer-events-none absolute inset-y-0 right-0 hidden w-[48%] md:block" aria-hidden />;
+  return (
+    <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[48%] md:block" aria-hidden>
+      <div ref={box} className="absolute inset-0" />
+      <span ref={tag} className="absolute bottom-8 right-8 rounded-full border border-volt/50 bg-page/70 px-4 py-1.5 text-xs font-extrabold uppercase tracking-wider text-volt backdrop-blur-sm" />
+    </div>
+  );
 }
